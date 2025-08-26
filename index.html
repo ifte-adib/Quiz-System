@@ -6,21 +6,21 @@
   <title>Online Quiz | SE Project</title>
   <style>
     :root{
-      --bg: #0b1220;
-      --card: #101a2b;
-      --muted: #9fb3c8;
-      --text: #e6eef8;
-      --accent: #4f8cff;
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --text: #0f172a;
+      --accent: #0ea5e9;
       --accent-2:#22c55e;
       --danger:#ef4444;
-      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --shadow: 0 10px 25px rgba(0,0,0,.08);
       --radius: 16px;
     }
     *{box-sizing:border-box}
     html,body{height:100%}
     body{
       margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
-      color:var(--text); background: radial-gradient(1200px 600px at 10% -10%, #12203a 0, #0b1220 60%);
+      color:var(--text); background: radial-gradient(1200px 600px at 10% -10%, #e8efff 0, #f6f7fb 60%);
     }
     .container{max-width: 860px; margin: 40px auto; padding: 20px}
     .card{background:var(--card); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); box-shadow:var(--shadow)}
@@ -36,7 +36,7 @@
 
     .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
     input[type="text"], select{
-      background:#0c1526; color:var(--text); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:12px 14px; outline:none; width:100%;
+      background:#f8fafc; color:var(--text); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:12px 14px; outline:none; width:100%;
     }
     label{font-size:14px; color:var(--muted)}
 
@@ -51,17 +51,17 @@
     .btn-danger{background:linear-gradient(180deg, #ff7676, #ef4444); box-shadow:0 6px 18px rgba(239,68,68,.35)}
     .btn-success{background:linear-gradient(180deg, #34d399, #22c55e); box-shadow:0 6px 18px rgba(34,197,94,.35)}
 
-    .progress{height:10px; background:#0c1526; border-radius:999px; overflow:hidden; border:1px solid rgba(255,255,255,.07)}
+    .progress{height:10px; background:#f8fafc; border-radius:999px; overflow:hidden; border:1px solid rgba(255,255,255,.07)}
     .bar{height:100%; width:0; background:linear-gradient(90deg, var(--accent), #7aa7ff)}
 
-    .topbar{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; background:#0d172a; border-radius:12px; border:1px solid rgba(255,255,255,.06)}
-    .pill{padding:6px 10px; border-radius:999px; font-weight:600; background:#0c1526; border:1px solid rgba(255,255,255,.08)}
+    .topbar{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; background:#ffffff; border-radius:12px; border:1px solid rgba(255,255,255,.06)}
+    .pill{padding:6px 10px; border-radius:999px; font-weight:600; background:#f8fafc; border:1px solid rgba(255,255,255,.08)}
 
-    .qcard{padding:18px; border:1px solid rgba(255,255,255,.06); border-radius:14px; background:#0d172a}
+    .qcard{padding:18px; border:1px solid rgba(255,255,255,.06); border-radius:14px; background:#ffffff}
     .qtext{font-size:18px; margin:.25rem 0 .75rem}
     .options{display:grid; gap:10px}
     .opt{
-      text-align:left; background:#0c1526; color:var(--text); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:12px 14px; cursor:pointer; transition: background .15s ease, border-color .15s ease;
+      text-align:left; background:#f8fafc; color:var(--text); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:12px 14px; cursor:pointer; transition: background .15s ease, border-color .15s ease;
     }
     .opt:hover{background:#0e1a30}
     .opt.selected{border-color:var(--accent); box-shadow:0 0 0 2px rgba(79,140,255,.25) inset}
@@ -74,7 +74,7 @@
       display:grid; gap:16px;
     }
     .score{
-      display:flex; align-items:center; gap:14px; padding:14px; border:1px solid rgba(255,255,255,.08); background:#0d172a; border-radius:12px;
+      display:flex; align-items:center; gap:14px; padding:14px; border:1px solid rgba(255,255,255,.08); background:#ffffff; border-radius:12px;
     }
     .score .big{font-size:36px; font-weight:800}
     .list{display:grid; gap:10px; max-height:360px; overflow:auto}
@@ -89,19 +89,19 @@
 <body>
   <div class="container">
     <header class="card">
-      <h1>Online Quiz <span class="muted">• Single‑file Template</span></h1>
+      <h1>Online Quiz</h1>
       <small id="lastScore" class="muted"></small>
     </header>
 
     <section id="welcome" class="card wrap grid" aria-labelledby="welcome-title">
-      <h2 id="welcome-title" style="margin:0">শুরু করার আগে</h2>
+      <h2 id="welcome-title" style="margin:0">Get started</h2>
       <div class="grid" style="grid-template-columns:1fr 1fr; gap:12px">
         <div class="grid">
-          <label for="name">আপনার নাম (ইচ্ছেমতো)</label>
+          <label for="name">Your name (optional)</label>
           <input id="name" type="text" placeholder="e.g. Adib"/>
         </div>
         <div class="grid">
-          <label for="count">প্রশ্ন সংখ্যা</label>
+          <label for="count">Number of questions</label>
           <select id="count"></select>
         </div>
       </div>
@@ -109,8 +109,7 @@
         <button id="startBtn">Start Quiz</button>
         <button id="howBtn" class="btn-ghost">How to add questions?</button>
       </div>
-      <p class="note">ডিফল্টভাবে প্রতিটি প্রশ্নের জন্য <strong><span id="spq"></span> সেকেন্ড</strong> সময় ধরা হবে।
-        শেষে ফলাফল, শতকরা এবং রিভিউ দেখা যাবে।</p>
+      <p class="note">By default, each question has <strong><span id="spq"></span> seconds</strong>. You'll see score, percentageResults a detailed review at the end.</p>
     </section>
 
     <section id="quiz" class="card wrap grid" hidden aria-labelledby="quiz-title">
@@ -128,8 +127,8 @@
       <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
 
       <div class="qcard" role="group" aria-labelledby="quiz-title">
-        <h3 id="quiz-title" class="qtext">প্রশ্ন এখানে লোড হবে…</h3>
-        <div id="options" class="options" role="radiogroup" aria-label="বিকল্প নির্বাচন করুন"></div>
+        <h3 id="quiz-title" class="qtext">Question will load here…</h3>
+        <div id="options" class="options" role="radiogroup" aria-label="Select an option"></div>
       </div>
       <div class="nav">
         <button id="prevBtn" class="btn-ghost">◀ Prev</button>
@@ -141,12 +140,12 @@
     </section>
 
     <section id="result" class="card wrap result" hidden aria-labelledby="result-title">
-      <h2 id="result-title" style="margin:0">ফলাফল</h2>
+      <h2 id="result-title" style="margin:0">Results</h2>
       <div class="score">
         <div class="big" id="scoreBig">0/0</div>
         <div>
           <div><strong id="percent">0%</strong> সঠিক</div>
-          <div class="muted">সময় লেগেছে: <span id="spent">0s</span></div>
+          <div class="muted">Time spent: <span id="spent">0s</span></div>
         </div>
       </div>
       <div class="row" style="gap:8px; flex-wrap:wrap">
@@ -157,7 +156,7 @@
       <div id="reviewList" class="list" hidden></div>
     </section>
 
-    <footer>Built with ❤️ — single HTML file. Edit inside <code>BASE_QUESTIONS</code> to add your own.
+    <footer>Built with ❤️ — single HTML file. Edit <code>BASE_QUESTIONS</code> to add your own questions.
     </footer>
   </div>
 
@@ -174,47 +173,10 @@
     const BASE_QUESTIONS = [
       {
         id: 1,
-        text: "বাংলাদেশের রাজধানী কী?",
-        options: ["ঢাকা", "চট্টগ্রাম", "খুলনা", "সিলেট"],
+        text: "What is the capital of Bangladesh?",
+        options: ["Dhaka", "Chattogram", "Khulna", "Sylhet"],
         answer: 0,
-        explanation: "বাংলাদেশের রাজধানী ঢাকা।"
-      },
-      {
-        id: 2,
-        text: "HTML এর পূর্ণরূপ কী?",
-        options: ["HighText Machine Language", "HyperText Markup Language", "Hyperlinks and Text Markup Language", "Hyper Tool Multi Language"],
-        answer: 1,
-        explanation: "HTML = HyperText Markup Language।"
-      },
-      {
-        id: 3,
-        text: "JavaScript এ array এর দৈর্ঘ্য কোন প্রপার্টি দ্বারা পাওয়া যায়?",
-        options: ["size", "count", "length", "items"],
-        answer: 2,
-        explanation: "Array.length প্রপার্টি ব্যবহার করা হয়।"
-      },
-      {
-        id: 4,
-        text: "২ + ২ × ৩ = ?",
-        options: ["১২", "১০", "৮", "৬"],
-        answer: 2,
-        explanation: "অগ্রাধিকার অনুযায়ী ২×৩=৬; তারপর ২+৬=৮।"
-      },
-      {
-        id: 5,
-        text: "HTTP এর ডিফল্ট পোর্ট নম্বর কত?",
-        options: ["২১", "২৫", "৮০", "৪৪৩"],
-        answer: 2,
-        explanation: "HTTP = 80, HTTPS = 443।"
-      },
-      {
-        id: 6,
-        text: "CSS-এ class selector কীভাবে লেখা হয়?",
-        options: ["#classname", ".classname", "classname", "*classname"],
-        answer: 1,
-        explanation: "ডট (.) দিয়ে ক্লাস সিলেক্টর লেখা হয়।"
-      }
-    ];
+        explanation: "The capital o
 
     // ========= Utilities =========
     const qs = (s, el = document) => el.querySelector(s);
@@ -302,7 +264,7 @@
     });
 
     howBtn.addEventListener('click', () => {
-      alert('index.html ফাইলের মধ্যে BASE_QUESTIONS অ্যারে আছে। একই ফরম্যাটে নতুন অবজেক্ট যোগ করে প্রশ্ন বাড়ান। "answer" হলো 0‑based ইন্ডেক্স।');
+      alert('Open index.html and edit the BASE_QUESTIONS array. Add new question objects using the same format. "answer" is a 0‑based index.');
     });
 
     prevBtn.addEventListener('click', () => { go(-1); });
@@ -434,7 +396,7 @@
           ul.appendChild(li);
         });
         const exp = document.createElement('div'); exp.className='note';
-        if(row.q.explanation){ exp.innerHTML = 'ব্যাখ্যা: ' + row.q.explanation; }
+        if(row.q.explanation){ exp.innerHTML = 'Explanation: ' + row.q.explanation; }
         wrap.append(title, ul, exp);
         reviewList.appendChild(wrap);
       });
