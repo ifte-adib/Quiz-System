@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Online Quiz | SE Project</title>
+  <style>
+    :root{
+      --bg: #0b1220;
+      --card: #101a2b;
+      --muted: #9fb3c8;
+      --text: #e6eef8;
+      --accent: #4f8cff;
+      --accent-2:#22c55e;
+      --danger:#ef4444;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      color:var(--text); background: radial-gradient(1200px 600px at 10% -10%, #12203a 0, #0b1220 60%);
+    }
+    .container{max-width: 860px; margin: 40px auto; padding: 20px}
+    .card{background:var(--card); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); box-shadow:var(--shadow)}
+    header.card{padding:22px}
+    header h1{margin:0; font-size: clamp(20px, 3vw, 28px)}
+    header small{color:var(--muted)}
+
+    .wrap{padding: 22px}
+    .grid{display:grid; gap:16px}
+
+    .muted{color:var(--muted)}
+    .note{font-size:14px; color:var(--muted)}
+
+    .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    input[type="text"], select{
+      background:#0c1526; color:var(--text); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:12px 14px; outline:none; width:100%;
+    }
+    label{font-size:14px; color:var(--muted)}
+
+    button{
+      appearance:none; border:0; border-radius:14px; padding:12px 16px; font-weight:600; cursor:pointer;
+      background:linear-gradient(180deg, #5a97ff, #397dff); color:white; box-shadow:0 6px 18px rgba(79,140,255,.35);
+      transition: transform .05s ease, filter .15s ease;
+    }
+    button:hover{filter:brightness(1.05)}
+    button:active{transform:translateY(1px)}
+    .btn-ghost{background:transparent; border:1px solid rgba(255,255,255,.12); color:var(--text); box-shadow:none}
+    .btn-danger{background:linear-gradient(180deg, #ff7676, #ef4444); box-shadow:0 6px 18px rgba(239,68,68,.35)}
+    .btn-success{background:linear-gradient(180deg, #34d399, #22c55e); box-shadow:0 6px 18px rgba(34,197,94,.35)}
+
+    .progress{height:10px; background:#0c1526; border-radius:999px; overflow:hidden; border:1px solid rgba(255,255,255,.07)}
+    .bar{height:100%; width:0; background:linear-gradient(90deg, var(--accent), #7aa7ff)}
+
+    .topbar{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; background:#0d172a; border-radius:12px; border:1px solid rgba(255,255,255,.06)}
+    .pill{padding:6px 10px; border-radius:999px; font-weight:600; background:#0c1526; border:1px solid rgba(255,255,255,.08)}
+
+    .qcard{padding:18px; border:1px solid rgba(255,255,255,.06); border-radius:14px; background:#0d172a}
+    .qtext{font-size:18px; margin:.25rem 0 .75rem}
+    .options{display:grid; gap:10px}
+    .opt{
+      text-align:left; background:#0c1526; color:var(--text); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:12px 14px; cursor:pointer; transition: background .15s ease, border-color .15s ease;
+    }
+    .opt:hover{background:#0e1a30}
+    .opt.selected{border-color:var(--accent); box-shadow:0 0 0 2px rgba(79,140,255,.25) inset}
+    .opt.correct{border-color:var(--accent-2); background:rgba(34,197,94,.08)}
+    .opt.wrong{border-color:var(--danger); background:rgba(239,68,68,.08)}
+
+    .nav{display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap}
+
+    .result{
+      display:grid; gap:16px;
+    }
+    .score{
+      display:flex; align-items:center; gap:14px; padding:14px; border:1px solid rgba(255,255,255,.08); background:#0d172a; border-radius:12px;
+    }
+    .score .big{font-size:36px; font-weight:800}
+    .list{display:grid; gap:10px; max-height:360px; overflow:auto}
+    .badge{padding:4px 8px; border-radius:10px; font-size:12px; font-weight:700}
+    .badge.ok{background:rgba(34,197,94,.15); color:#a7f3d0}
+    .badge.no{background:rgba(239,68,68,.15); color:#fecaca}
+
+    footer{color:var(--muted); text-align:center; margin:24px 0}
+    @media (max-width: 480px){ .container{margin:16px auto} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="card">
+      <h1>Online Quiz <span class="muted">• Single‑file Template</span></h1>
+      <small id="lastScore" class="muted"></small>
+    </header>
+
+    <section id="welcome" class="card wrap grid" aria-labelledby="welcome-title">
+      <h2 id="welcome-title" style="margin:0">শুরু করার আগে</h2>
+      <div class="grid" style="grid-template-columns:1fr 1fr; gap:12px">
+        <div class="grid">
+          <label for="name">আপনার নাম (ইচ্ছেমতো)</label>
+          <input id="name" type="text" placeholder="e.g. Adib"/>
+        </div>
+        <div class="grid">
+          <label for="count">প্রশ্ন সংখ্যা</label>
+          <select id="count"></select>
+        </div>
+      </div>
+      <div class="row">
+        <button id="startBtn">Start Quiz</button>
+        <button id="howBtn" class="btn-ghost">How to add questions?</button>
+      </div>
+      <p class="note">ডিফল্টভাবে প্রতিটি প্রশ্নের জন্য <strong><span id="spq"></span> সেকেন্ড</strong> সময় ধরা হবে।
+        শেষে ফলাফল, শতকরা এবং রিভিউ দেখা যাবে।</p>
+    </section>
+
+    <section id="quiz" class="card wrap grid" hidden aria-labelledby="quiz-title">
+      <div class="topbar">
+        <div class="row" style="gap:8px">
+          <span class="pill" id="qpos">Q 1/1</span>
+          <span class="pill">Answered: <span id="answered">0</span></span>
+        </div>
+        <div class="row" style="gap:8px">
+          <span class="pill" id="timer" aria-live="polite">00:00</span>
+          <button id="submitBtn" class="btn-success">Submit</button>
+          <button id="resetBtn" class="btn-ghost">Reset</button>
+        </div>
+      </div>
+      <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+
+      <div class="qcard" role="group" aria-labelledby="quiz-title">
+        <h3 id="quiz-title" class="qtext">প্রশ্ন এখানে লোড হবে…</h3>
+        <div id="options" class="options" role="radiogroup" aria-label="বিকল্প নির্বাচন করুন"></div>
+      </div>
+      <div class="nav">
+        <button id="prevBtn" class="btn-ghost">◀ Prev</button>
+        <div class="row" style="gap:8px">
+          <button id="skipBtn" class="btn-ghost">Skip</button>
+          <button id="nextBtn">Next ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="result" class="card wrap result" hidden aria-labelledby="result-title">
+      <h2 id="result-title" style="margin:0">ফলাফল</h2>
+      <div class="score">
+        <div class="big" id="scoreBig">0/0</div>
+        <div>
+          <div><strong id="percent">0%</strong> সঠিক</div>
+          <div class="muted">সময় লেগেছে: <span id="spent">0s</span></div>
+        </div>
+      </div>
+      <div class="row" style="gap:8px; flex-wrap:wrap">
+        <button id="reviewBtn" class="btn-ghost">Review Answers</button>
+        <button id="shareBtn">Copy Share Link</button>
+        <button id="againBtn" class="btn-success">Take Again</button>
+      </div>
+      <div id="reviewList" class="list" hidden></div>
+    </section>
+
+    <footer>Built with ❤️ — single HTML file. Edit inside <code>BASE_QUESTIONS</code> to add your own.
+    </footer>
+  </div>
+
+  <script>
+    // ========= Config =========
+    const SECONDS_PER_QUESTION = 30; // প্রতি প্রশ্নে কত সেকেন্ড
+    const SHUFFLE_QUESTIONS = true;  // প্রশ্নের অর্ডার এলোমেলো করতে true
+
+    // ========= Sample Question Bank =========
+    /**
+     * নিজের প্রশ্ন যোগ করতে নিচের BASE_QUESTIONS অ্যারেতে নতুন অবজেক্ট push করুন।
+     * answer ইন্ডেক্স 0‑based (অর্থাৎ প্রথম অপশনের ইন্ডেক্স 0)।
+     */
+    const BASE_QUESTIONS = [
+      {
+        id: 1,
+        text: "বাংলাদেশের রাজধানী কী?",
+        options: ["ঢাকা", "চট্টগ্রাম", "খুলনা", "সিলেট"],
+        answer: 0,
+        explanation: "বাংলাদেশের রাজধানী ঢাকা।"
+      },
+      {
+        id: 2,
+        text: "HTML এর পূর্ণরূপ কী?",
+        options: ["HighText Machine Language", "HyperText Markup Language", "Hyperlinks and Text Markup Language", "Hyper Tool Multi Language"],
+        answer: 1,
+        explanation: "HTML = HyperText Markup Language।"
+      },
+      {
+        id: 3,
+        text: "JavaScript এ array এর দৈর্ঘ্য কোন প্রপার্টি দ্বারা পাওয়া যায়?",
+        options: ["size", "count", "length", "items"],
+        answer: 2,
+        explanation: "Array.length প্রপার্টি ব্যবহার করা হয়।"
+      },
+      {
+        id: 4,
+        text: "২ + ২ × ৩ = ?",
+        options: ["১২", "১০", "৮", "৬"],
+        answer: 2,
+        explanation: "অগ্রাধিকার অনুযায়ী ২×৩=৬; তারপর ২+৬=৮।"
+      },
+      {
+        id: 5,
+        text: "HTTP এর ডিফল্ট পোর্ট নম্বর কত?",
+        options: ["২১", "২৫", "৮০", "৪৪৩"],
+        answer: 2,
+        explanation: "HTTP = 80, HTTPS = 443।"
+      },
+      {
+        id: 6,
+        text: "CSS-এ class selector কীভাবে লেখা হয়?",
+        options: ["#classname", ".classname", "classname", "*classname"],
+        answer: 1,
+        explanation: "ডট (.) দিয়ে ক্লাস সিলেক্টর লেখা হয়।"
+      }
+    ];
+
+    // ========= Utilities =========
+    const qs = (s, el = document) => el.querySelector(s);
+    const qsa = (s, el = document) => Array.from(el.querySelectorAll(s));
+    const clamp = (n, a, b) => Math.min(Math.max(n, a), b);
+    const shuffle = (arr) => {
+      const a = [...arr];
+      for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+      return a;
+    };
+
+    // ========= State =========
+    let QUESTIONS = SHUFFLE_QUESTIONS ? shuffle(BASE_QUESTIONS) : [...BASE_QUESTIONS];
+    let state = {
+      started: false,
+      finished: false,
+      idx: 0,
+      answers: Array(QUESTIONS.length).fill(null), // নির্বাচিত অপশনের ইন্ডেক্স
+      name: localStorage.getItem('quiz:name') || ''
+    };
+
+    let totalSeconds = QUESTIONS.length * SECONDS_PER_QUESTION;
+    let leftSeconds = totalSeconds;
+    let timerId = null;
+    let startedAt = null;
+
+    // ========= DOM =========
+    const spq = qs('#spq'); spq.textContent = SECONDS_PER_QUESTION;
+    const welcome = qs('#welcome');
+    const quiz = qs('#quiz');
+    const result = qs('#result');
+
+    const nameInput = qs('#name'); nameInput.value = state.name;
+    const countSel = qs('#count');
+    for(let i=QUESTIONS.length;i>=Math.max(3, Math.min(QUESTIONS.length,5));i--){/* filler loop to ensure options exist */}
+    // populate count select (3..QUESTIONS.length)
+    const minQ = Math.min(QUESTIONS.length, 3);
+    for(let n=minQ;n<=QUESTIONS.length;n++){
+      const opt=document.createElement('option'); opt.value=n; opt.textContent=n; countSel.appendChild(opt);
+    }
+    countSel.value = String(QUESTIONS.length);
+
+    const qpos = qs('#qpos');
+    const timerEl = qs('#timer');
+    const answeredEl = qs('#answered');
+    const bar = qs('#bar');
+    const qtext = qs('#quiz-title');
+    const optionsEl = qs('#options');
+
+    const lastScoreEl = qs('#lastScore');
+    const last = JSON.parse(localStorage.getItem('quiz:last') || 'null');
+    if(last){ lastScoreEl.textContent = `Last: ${last.score}/${last.total} (${last.percent}%) in ${last.spent}s`; }
+
+    // Buttons
+    const startBtn = qs('#startBtn');
+    const howBtn = qs('#howBtn');
+    const prevBtn = qs('#prevBtn');
+    const nextBtn = qs('#nextBtn');
+    const skipBtn = qs('#skipBtn');
+    const submitBtn = qs('#submitBtn');
+    const resetBtn = qs('#resetBtn');
+
+    const scoreBig = qs('#scoreBig');
+    const percentEl = qs('#percent');
+    const spentEl = qs('#spent');
+    const reviewBtn = qs('#reviewBtn');
+    const againBtn = qs('#againBtn');
+    const shareBtn = qs('#shareBtn');
+    const reviewList = qs('#reviewList');
+
+    // ========= Handlers =========
+    startBtn.addEventListener('click', () => {
+      const N = parseInt(countSel.value,10);
+      const name = nameInput.value.trim();
+      state.name = name; localStorage.setItem('quiz:name', name);
+
+      if(N < QUESTIONS.length){ QUESTIONS = QUESTIONS.slice(0, N); state.answers = Array(N).fill(null); }
+      totalSeconds = QUESTIONS.length * SECONDS_PER_QUESTION;
+      leftSeconds = totalSeconds;
+      state.started = true; state.finished = false; state.idx = 0;
+      startedAt = Date.now();
+      renderQuestion();
+      welcome.hidden = true; quiz.hidden = false; result.hidden = true;
+      startTimer();
+    });
+
+    howBtn.addEventListener('click', () => {
+      alert('index.html ফাইলের মধ্যে BASE_QUESTIONS অ্যারে আছে। একই ফরম্যাটে নতুন অবজেক্ট যোগ করে প্রশ্ন বাড়ান। "answer" হলো 0‑based ইন্ডেক্স।');
+    });
+
+    prevBtn.addEventListener('click', () => { go(-1); });
+    nextBtn.addEventListener('click', () => { go(1); });
+    skipBtn.addEventListener('click', () => { state.answers[state.idx] = state.answers[state.idx] ?? null; go(1); });
+
+    submitBtn.addEventListener('click', submitQuiz);
+    resetBtn.addEventListener('click', () => { if(confirm('Reset quiz?')) resetQuiz(); });
+
+    reviewBtn.addEventListener('click', () => {
+      reviewList.hidden = !reviewList.hidden;
+      if(!reviewList.hidden){ buildReview(); }
+    });
+
+    againBtn.addEventListener('click', () => { resetQuiz(); welcome.hidden = false; result.hidden = true; });
+
+    shareBtn.addEventListener('click', async () => {
+      try{
+        await navigator.clipboard.writeText(location.href);
+        shareBtn.textContent = 'Link Copied!'; setTimeout(()=>shareBtn.textContent='Copy Share Link', 1500);
+      }catch(e){ alert('Could not copy. Copy this URL manually: '+location.href); }
+    });
+
+    function go(step){
+      state.idx = clamp(state.idx + step, 0, QUESTIONS.length-1);
+      renderQuestion();
+    }
+
+    function renderQuestion(){
+      const q = QUESTIONS[state.idx];
+      qpos.textContent = `Q ${state.idx + 1}/${QUESTIONS.length}`;
+      qtext.textContent = q.text;
+      optionsEl.innerHTML = '';
+      const picked = state.answers[state.idx];
+      q.options.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = 'opt' + (picked === i ? ' selected' : '');
+        b.type = 'button';
+        b.setAttribute('role','radio');
+        b.setAttribute('aria-checked', picked === i ? 'true' : 'false');
+        b.textContent = opt;
+        b.addEventListener('click', () => selectOption(i));
+        optionsEl.appendChild(b);
+      });
+      updateProgress();
+    }
+
+    function selectOption(i){
+      state.answers[state.idx] = i;
+      renderQuestion();
+    }
+
+    function updateProgress(){
+      const answered = state.answers.filter(v => v !== null).length;
+      answeredEl.textContent = answered;
+      const pct = Math.round(100 * answered / QUESTIONS.length);
+      bar.style.width = pct + '%';
+    }
+
+    function startTimer(){
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        leftSeconds--; if(leftSeconds < 0){ leftSeconds = 0; clearInterval(timerId); submitQuiz(); return; }
+        timerEl.textContent = fmt(leftSeconds);
+      }, 1000);
+      timerEl.textContent = fmt(leftSeconds);
+    }
+
+    function stopTimer(){ clearInterval(timerId); timerId = null; }
+
+    function fmt(s){
+      const m = Math.floor(s/60).toString().padStart(2,'0');
+      const ss = (s%60).toString().padStart(2,'0');
+      return `${m}:${ss}`;
+    }
+
+    function submitQuiz(){
+      if(state.finished) return;
+      if(!confirm('Submit answers?')) return;
+      stopTimer();
+      const spent = Math.round((Date.now() - startedAt)/1000);
+      const {score, detail} = grade();
+      const percent = Math.round((100*score)/QUESTIONS.length);
+
+      // UI
+      scoreBig.textContent = `${score}/${QUESTIONS.length}`;
+      percentEl.textContent = `${percent}%`;
+      spentEl.textContent = `${spent}s`;
+      buildReview(detail,true);
+      welcome.hidden = true; quiz.hidden = true; result.hidden = false;
+
+      // Save last
+      localStorage.setItem('quiz:last', JSON.stringify({score, total: QUESTIONS.length, percent, spent}));
+      state.finished = true;
+    }
+
+    function grade(){
+      let score = 0; const detail = [];
+      QUESTIONS.forEach((q, i) => {
+        const pick = state.answers[i];
+        const ok = pick === q.answer;
+        if(ok) score++;
+        detail.push({ q, pick, ok });
+      });
+      return {score, detail};
+    }
+
+    function buildReview(detail = null, colorize=false){
+      if(!detail){ detail = grade().detail; }
+      reviewList.innerHTML = '';
+      detail.forEach((row, i) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'qcard';
+        const title = document.createElement('div');
+        title.className = 'row';
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + (row.ok ? 'ok' : 'no');
+        badge.textContent = row.ok ? 'Correct' : 'Wrong';
+        const t = document.createElement('strong'); t.textContent = `Q${i+1}: ${row.q.text}`;
+        title.append(badge, t);
+
+        const ul = document.createElement('div'); ul.className='options';
+        row.q.options.forEach((opt, idx) => {
+          const li = document.createElement('div'); li.className='opt'; li.textContent = opt;
+          if(colorize){
+            if(idx === row.q.answer) li.classList.add('correct');
+            if(row.pick === idx && row.pick !== row.q.answer) li.classList.add('wrong');
+          }
+          ul.appendChild(li);
+        });
+        const exp = document.createElement('div'); exp.className='note';
+        if(row.q.explanation){ exp.innerHTML = 'ব্যাখ্যা: ' + row.q.explanation; }
+        wrap.append(title, ul, exp);
+        reviewList.appendChild(wrap);
+      });
+    }
+
+    function resetQuiz(){
+      QUESTIONS = SHUFFLE_QUESTIONS ? shuffle(BASE_QUESTIONS) : [...BASE_QUESTIONS];
+      state.idx = 0; state.answers = Array(QUESTIONS.length).fill(null); state.finished=false; state.started=false;
+      totalSeconds = QUESTIONS.length * SECONDS_PER_QUESTION; leftSeconds = totalSeconds; stopTimer();
+      timerEl.textContent = fmt(leftSeconds); answeredEl.textContent = '0'; bar.style.width='0%';
+      countSel.innerHTML=''; const minQ = Math.min(QUESTIONS.length, 3);
+      for(let n=minQ;n<=QUESTIONS.length;n++){ const opt=document.createElement('option'); opt.value=n; opt.textContent=n; countSel.appendChild(opt); }
+      countSel.value = String(QUESTIONS.length);
+      renderQuestion();
+      welcome.hidden = false; quiz.hidden = true; result.hidden = true; reviewList.hidden = true;
+    }
+
+    // Init first render for preview
+    renderQuestion();
+  </script>
+</body>
+</html>
